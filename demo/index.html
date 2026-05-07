@@ -8,71 +8,127 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/yarnovo/akong-tokens@main/src/tokens.dark.css" />
 <link rel="stylesheet" href="../src/ChatLayout.css" />
 <style>
+  /* demo 外壳 · 不属于组件本身 · 模拟手机视口 */
+  :root { color-scheme: light dark; }
   body {
-    font-family: var(--ak-font-sans);
-    background: var(--ak-bg);
-    color: var(--ak-fg);
     margin: 0;
-    padding: var(--ak-space-6);
-    max-width: 760px;
-    margin-inline: auto;
+    font-family: var(--ak-font-sans);
+    background: var(--ak-bg-subtle, #f4f4f5);
+    color: var(--ak-fg);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--ak-space-4);
+    padding: var(--ak-space-4);
   }
-  h1 { font-size: var(--ak-text-2xl); font-weight: var(--ak-weight-semibold); letter-spacing: var(--ak-tracking-tight); margin: 0 0 var(--ak-space-2); }
-  .sub { color: var(--ak-fg-subtle); font-size: var(--ak-text-sm); margin-bottom: var(--ak-space-8); }
-  h2 { font-size: var(--ak-text-md); font-weight: var(--ak-weight-semibold); margin: var(--ak-space-8) 0 var(--ak-space-3); }
-  .row { display: flex; gap: var(--ak-space-3); flex-wrap: wrap; align-items: center; padding: var(--ak-space-3); background: var(--ak-bg-subtle); border-radius: var(--ak-radius-md); }
-  .toggle { position: fixed; top: 16px; right: 16px; padding: 8px 12px; border-radius: var(--ak-radius-full); background: var(--ak-fg); color: var(--ak-bg); border: 0; font-size: var(--ak-text-sm); cursor: pointer; }
+  @media (min-width: 900px) {
+    body { grid-template-columns: 1fr 1fr; max-width: 1100px; margin-inline: auto; }
+  }
+  h1 { grid-column: 1 / -1; margin: 0; font-size: var(--ak-text-2xl); font-weight: var(--ak-weight-semibold); }
+  .sub { grid-column: 1 / -1; color: var(--ak-fg-subtle); font-size: var(--ak-text-sm); margin-top: calc(-1 * var(--ak-space-3)); }
+
+  .phone {
+    /* 模拟手机视口 · 让 100dvh / sticky 看得见 */
+    width: 100%;
+    max-width: 380px;
+    height: 640px;
+    margin-inline: auto;
+    border: 1px solid var(--ak-border, rgba(0, 0, 0, 0.1));
+    border-radius: var(--ak-radius-lg, 16px);
+    overflow: hidden;
+    background: var(--ak-bg);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    position: relative;
+  }
+  .phone-label { font-size: var(--ak-text-sm); color: var(--ak-fg-subtle); text-align: center; margin-bottom: var(--ak-space-2); }
+
+  /* sticky 在 .phone (有 overflow) 内生效 · 把 .ak-chat-layout 高度收到 100% */
+  .phone .ak-chat-layout { min-height: 100%; height: 100%; overflow: auto; }
+
+  /* demo 用 mock header / footer / message · 真实场景换成 ChatBubble + ChatInput */
+  .mock-header { display: flex; align-items: center; gap: var(--ak-space-3); padding: var(--ak-space-3); }
+  .mock-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--ak-accent, #6366f1); color: #fff; display: grid; place-items: center; font-size: var(--ak-text-sm); font-weight: var(--ak-weight-semibold); }
+  .mock-title { font-weight: var(--ak-weight-semibold); }
+  .mock-back { width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; }
+
+  .mock-msg-list { display: flex; flex-direction: column; gap: var(--ak-space-2); padding: var(--ak-space-3); }
+  .mock-msg { padding: var(--ak-space-2) var(--ak-space-3); border-radius: var(--ak-radius-md, 8px); max-width: 75%; font-size: var(--ak-text-sm); }
+  .mock-msg--in { background: var(--ak-bg-subtle, #f4f4f5); align-self: flex-start; }
+  .mock-msg--out { background: var(--ak-fg); color: var(--ak-fg-inverse, #fff); align-self: flex-end; }
+
+  .mock-input { display: flex; gap: var(--ak-space-2); padding: var(--ak-space-3); }
+  .mock-input input { flex: 1; padding: var(--ak-space-2) var(--ak-space-3); border-radius: var(--ak-radius-full, 999px); border: 1px solid var(--ak-border, rgba(0, 0, 0, 0.1)); background: var(--ak-bg); color: var(--ak-fg); font-size: var(--ak-text-sm); }
+  .mock-input button { padding: var(--ak-space-2) var(--ak-space-4); border-radius: var(--ak-radius-full, 999px); border: 0; background: var(--ak-fg); color: var(--ak-fg-inverse, #fff); font-size: var(--ak-text-sm); cursor: pointer; }
+
+  .toggle { position: fixed; top: 12px; right: 12px; padding: 8px 12px; border-radius: var(--ak-radius-full, 999px); background: var(--ak-fg); color: var(--ak-bg); border: 0; font-size: var(--ak-text-sm); cursor: pointer; z-index: 100; }
 </style>
 </head>
 <body>
   <button class="toggle" id="t">切换暗色</button>
+
   <h1>akong ChatLayout</h1>
-  <p class="sub">5 variant · 3 size · 跨 Web/RN · 真值跨端 · 一份 props</p>
+  <p class="sub">sticky header + scrolling messages + sticky bottom input · 跨 Web/RN · 一份 props</p>
 
-  <h2>Variants (size=md)</h2>
-  <div class="row">
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--md"><span>Primary</span></button>
-    <button class="ak-chat-layout ak-chat-layout--secondary ak-chat-layout--md"><span>Secondary</span></button>
-    <button class="ak-chat-layout ak-chat-layout--ghost ak-chat-layout--md"><span>Ghost</span></button>
-    <button class="ak-chat-layout ak-chat-layout--destructive ak-chat-layout--md"><span>Destructive</span></button>
-    <button class="ak-chat-layout ak-chat-layout--link"><span>Link</span></button>
+  <!-- demo 1: 长 messages 自动滚 · 有 header + footer -->
+  <div>
+    <div class="phone-label">长 messages · header + footer · 默认滚到底</div>
+    <div class="phone">
+      <div class="ak-chat-layout">
+        <header class="ak-chat-layout__header">
+          <div class="mock-header">
+            <div class="mock-back">←</div>
+            <div class="mock-avatar">小</div>
+            <div class="mock-title">阿空小喜</div>
+          </div>
+        </header>
+        <main class="ak-chat-layout__main">
+          <div class="mock-msg-list" id="long-list"></div>
+        </main>
+        <footer class="ak-chat-layout__footer">
+          <div class="mock-input">
+            <input placeholder="发消息" />
+            <button>发送</button>
+          </div>
+        </footer>
+      </div>
+    </div>
   </div>
 
-  <h2>Sizes (variant=primary)</h2>
-  <div class="row">
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--sm"><span>Small</span></button>
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--md"><span>Medium</span></button>
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--lg"><span>Large</span></button>
-  </div>
-
-  <h2>States</h2>
-  <div class="row">
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--md"><span>Default</span></button>
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--md ak-chat-layout--loading"><span>Loading</span></button>
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--md" disabled><span>Disabled</span></button>
-  </div>
-
-  <h2>With Icons</h2>
-  <div class="row">
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--md">
-      <span class="ak-chat-layout__icon">+</span>
-      <span>Add</span>
-    </button>
-    <button class="ak-chat-layout ak-chat-layout--secondary ak-chat-layout--md">
-      <span>Next</span>
-      <span class="ak-chat-layout__icon">→</span>
-    </button>
-    <button class="ak-chat-layout ak-chat-layout--ghost ak-chat-layout--md" aria-label="search">
-      <span class="ak-chat-layout__icon">🔍</span>
-    </button>
-  </div>
-
-  <h2>Full width</h2>
-  <div class="row" style="display: block;">
-    <button class="ak-chat-layout ak-chat-layout--primary ak-chat-layout--md ak-chat-layout--full-width"><span>占满整行</span></button>
+  <!-- demo 2: 短 messages · 不需要滚 -->
+  <div>
+    <div class="phone-label">短 messages · 不滚 · 只 footer</div>
+    <div class="phone">
+      <div class="ak-chat-layout">
+        <main class="ak-chat-layout__main">
+          <div class="mock-msg-list">
+            <div class="mock-msg mock-msg--in">你好呀</div>
+            <div class="mock-msg mock-msg--out">嗨</div>
+            <div class="mock-msg mock-msg--in">最近怎么样?</div>
+          </div>
+        </main>
+        <footer class="ak-chat-layout__footer">
+          <div class="mock-input">
+            <input placeholder="发消息" />
+            <button>发送</button>
+          </div>
+        </footer>
+      </div>
+    </div>
   </div>
 
 <script>
+  // 长消息列表 · 模拟 50 条 · sticky footer + 自动滚到底
+  const longList = document.getElementById('long-list')
+  for (let i = 1; i <= 50; i++) {
+    const d = document.createElement('div')
+    d.className = 'mock-msg ' + (i % 2 ? 'mock-msg--in' : 'mock-msg--out')
+    d.textContent = '消息 #' + i + ' · 这是一条测试消息内容'
+    longList.appendChild(d)
+  }
+  // 自动滚到底
+  const main = longList.closest('.ak-chat-layout__main')
+  if (main) main.scrollTop = main.scrollHeight
+
   document.getElementById('t').onclick = () => {
     document.documentElement.classList.toggle('dark')
   }

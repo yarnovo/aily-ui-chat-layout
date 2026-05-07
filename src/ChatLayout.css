@@ -1,139 +1,78 @@
-/* akong-button · Web 样式 · 用 var(--ak-*) 接 @akong/tokens */
+/* akong-chat-layout · Web 样式 · 用 var(--ak-*) 接 @akong/tokens */
 
 .ak-chat-layout {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* iOS Safari 真高度 (避免 100vh 撞地址栏) */
+  min-height: 100dvh;
+  background: var(--ak-bg);
+  color: var(--ak-fg);
+  font-family: var(--ak-font-sans);
+}
+
+/* === Sticky Header === */
+.ak-chat-layout__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--ak-bg);
+  /* iOS 刘海 safe-area · 自带 padding */
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--ak-border-subtle, var(--ak-border, rgba(0, 0, 0, 0.08)));
+}
+
+/* === 中间 Messages 滚动区 === */
+.ak-chat-layout__main {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  /* padding 由应用方 / ChatBubble 决定 · 这里只管布局 */
+}
+
+.ak-chat-layout__top-sentinel {
+  height: 1px;
+  width: 100%;
+  /* 不可见 · 仅给 IntersectionObserver 用 */
+}
+
+.ak-chat-layout__loading-more {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--ak-space-2);
-  font-family: var(--ak-font-sans);
-  font-weight: var(--ak-weight-medium);
-  letter-spacing: var(--ak-tracking-tight);
-  border: 0;
-  border-radius: var(--ak-radius-full);
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition:
-    background-color var(--ak-duration-fast) var(--ak-ease-out),
-    color var(--ak-duration-fast) var(--ak-ease-out),
-    opacity var(--ak-duration-fast) var(--ak-ease-out);
-  white-space: nowrap;
-  outline: none;
-}
-
-.ak-chat-layout:focus-visible {
-  outline: 2px solid var(--ak-border-strong);
-  outline-offset: 2px;
-}
-
-.ak-chat-layout:active:not(:disabled) {
-  opacity: 0.7;
-}
-
-.ak-chat-layout:disabled,
-.ak-chat-layout[aria-disabled="true"] {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-
-/* === Sizes === */
-.ak-chat-layout--sm {
-  height: 32px;
-  padding: 0 var(--ak-space-3);
+  padding: var(--ak-space-3);
   font-size: var(--ak-text-sm);
-  min-width: 32px;
-}
-.ak-chat-layout--md {
-  height: 40px;
-  padding: 0 var(--ak-space-4);
-  font-size: var(--ak-text-base);
-  min-width: 40px;
-}
-.ak-chat-layout--lg {
-  height: 48px;
-  padding: 0 var(--ak-space-5);
-  font-size: var(--ak-text-md);
-  min-width: 48px;
+  color: var(--ak-fg-muted, var(--ak-fg-subtle));
 }
 
-/* === Variants === */
-.ak-chat-layout--primary {
-  background: var(--ak-fg);
-  color: var(--ak-fg-inverse);
-}
-.ak-chat-layout--primary:hover:not(:disabled) {
-  background: var(--ak-gray-11);
-}
-
-.ak-chat-layout--secondary {
-  background: var(--ak-bg-subtle);
-  color: var(--ak-fg);
-}
-.ak-chat-layout--secondary:hover:not(:disabled) {
-  background: var(--ak-bg-hover);
-}
-
-.ak-chat-layout--ghost {
-  background: transparent;
-  color: var(--ak-fg);
-}
-.ak-chat-layout--ghost:hover:not(:disabled) {
-  background: var(--ak-bg-subtle);
-}
-
-.ak-chat-layout--destructive {
-  background: var(--ak-accent);
-  color: var(--ak-accent-fg);
-}
-.ak-chat-layout--destructive:hover:not(:disabled) {
-  background: var(--ak-accent-10);
-}
-
-.ak-chat-layout--link {
-  background: transparent;
-  color: var(--ak-fg);
-  padding: 0;
-  height: auto;
-  min-width: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--ak-border-strong);
-}
-.ak-chat-layout--link:hover:not(:disabled) {
-  text-decoration-color: var(--ak-fg);
-}
-
-/* === Modifiers === */
-.ak-chat-layout--full-width { width: 100%; }
-
-.ak-chat-layout--loading {
-  pointer-events: none;
-  position: relative;
-  color: transparent !important;
-}
-.ak-chat-layout--loading::after {
-  content: "";
-  position: absolute;
+.ak-chat-layout__spinner {
   width: 14px;
   height: 14px;
   border-radius: 50%;
   border: 2px solid currentColor;
   border-top-color: transparent;
-  color: var(--ak-fg-muted);
-  animation: ak-spin 0.7s linear infinite;
-}
-.ak-chat-layout--primary.ak-chat-layout--loading::after,
-.ak-chat-layout--destructive.ak-chat-layout--loading::after {
-  color: var(--ak-fg-inverse);
+  animation: ak-chat-layout-spin 0.7s linear infinite;
 }
 
-@keyframes ak-spin {
-  to { transform: rotate(360deg); }
+@keyframes ak-chat-layout-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.ak-chat-layout__icon {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
+.ak-chat-layout__loading-text {
+  /* 文字本身 · 放这只是占位 · 让设计后续可换 */
+}
+
+/* === Sticky Footer === */
+.ak-chat-layout__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: var(--ak-bg);
+  /* iOS Home indicator safe-area · 自带 padding */
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--ak-border-subtle, var(--ak-border, rgba(0, 0, 0, 0.08)));
 }

@@ -1,102 +1,127 @@
 /**
  * akong ChatLayout · React Native 实现
  *
+ * 布局: SafeAreaView (top + bottom) + KeyboardAvoidingView 包整体
+ * 行为: ScrollView · onContentSizeChange 自动 scrollToEnd · 上拉到顶触发 loadMoreOnTop
+ *
  * Metro bundler 默认按 `.native.tsx` 后缀解析 RN 端 · `.tsx` 解析 Web 端
- * 用方 `import { ChatLayout } from '@akong/button'` 自动取对应平台
  */
 
-import { Pressable, Text, View, ActivityIndicator, useColorScheme } from 'react-native'
+import { useEffect, useRef } from 'react'
+import {
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  View,
+  ActivityIndicator,
+  Text,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native'
 import { tokens } from '@akong/tokens'
 import type { ChatLayoutProps } from './ChatLayout.types'
 
-const sizes = {
-  sm: { height: 32, paddingH: tokens.space[3], fontSize: tokens.text.sm },
-  md: { height: 40, paddingH: tokens.space[4], fontSize: tokens.text.base },
-  lg: { height: 48, paddingH: tokens.space[5], fontSize: tokens.text.md },
-} as const
-
-function variantStyles(variant: NonNullable<ChatLayoutProps['variant']>, scheme: 'light' | 'dark') {
-  const t = scheme === 'dark' ? tokens.dark : tokens.light
-  switch (variant) {
-    case 'primary':
-      return { bg: t.fg, fg: t.fgInverse }
-    case 'secondary':
-      return { bg: t.bgSubtle, fg: t.fg }
-    case 'ghost':
-      return { bg: 'transparent', fg: t.fg }
-    case 'destructive':
-      return { bg: t.accent, fg: t.accentFg }
-    case 'link':
-      return { bg: 'transparent', fg: t.fg }
-  }
-}
+const TOP_LOAD_MORE_OFFSET = 40
 
 export function ChatLayout(props: ChatLayoutProps) {
   const {
-    variant = 'primary',
-    size = 'md',
-    disabled = false,
-    loading = false,
-    fullWidth = false,
-    iconLeft,
-    iconRight,
+    header,
+    footer,
     children,
-    onClick,
-    onPress,
+    autoScrollToBottom = true,
+    scrollKey,
+    loadMoreOnTop,
+    loadingMore = false,
     ariaLabel,
   } = props
 
-  const scheme = (useColorScheme() ?? 'light') as 'light' | 'dark'
-  const sz = sizes[size]
-  const v = variantStyles(variant, scheme)
+  // ChatLayout 自己不切色彩 · 沿用 token light · app 上层负责暗色主题
+  const t = tokens.light
 
-  const handle = () => {
-    if (disabled || loading) return
-    onClick?.()
-    onPress?.()
+  const scrollRef = useRef<ScrollView | null>(null)
+  const lastScrollKey = useRef<string | number | undefined>(scrollKey)
+
+  // scrollKey 变化滚到底
+  useEffect(() => {
+    if (!autoScrollToBottom) return
+    if (lastScrollKey.current === scrollKey) return
+    lastScrollKey.current = scrollKey
+    requestAnimationFrame(() => {
+      scrollRef.current?.scrollToEnd({ animated: true })
+    })
+  }, [scrollKey, autoScrollToBottom])
+
+  // 顶部检测 · onScroll offset 接近 0 触发
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!loadMoreOnTop || loadingMore) return
+    const y = e.nativeEvent.contentOffset.y
+    if (y <= TOP_LOAD_MORE_OFFSET) {
+      loadMoreOnTop()
+    }
   }
 
   return (
-    <Pressable
-      onPress={handle}
-      accessibilityLabel={ariaLabel}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: disabled || loading, busy: loading }}
-      disabled={disabled || loading}
-      style={({ pressed }: { pressed: boolean }) => ({
-        height: variant === 'link' ? undefined : sz.height,
-        paddingHorizontal: variant === 'link' ? 0 : sz.paddingH,
-        backgroundColor: v.bg,
-        borderRadius: variant === 'link' ? 0 : tokens.radius.full,
-        flexDirection: 'row' as const,
-        alignItems: 'center' as const,
-        justifyContent: 'center' as const,
-        alignSelf: (fullWidth ? 'stretch' : 'flex-start') as 'stretch' | 'flex-start',
-        opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
-        gap: tokens.space[2],
-      })}
-    >
-      {loading ? (
-        <ActivityIndicator color={v.fg as string} />
-      ) : (
-        <>
-          {iconLeft && <View>{iconLeft}</View>}
-          {children && (
-            <Text
+    <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        {header && (
+          <View
+            accessibilityRole="header"
+            style={{
+              backgroundColor: t.bg,
+              borderBottomWidth: 1,
+              borderBottomColor: t.border,
+            }}
+          >
+            {header}
+          </View>
+        )}
+
+        <ScrollView
+          ref={scrollRef}
+          style={{ flex: 1, backgroundColor: t.bg }}
+          accessibilityLabel={ariaLabel ?? '聊天消息'}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          onContentSizeChange={() => {
+            if (autoScrollToBottom) {
+              scrollRef.current?.scrollToEnd({ animated: false })
+            }
+          }}
+          keyboardShouldPersistTaps="handled"
+        >
+          {loadingMore && (
+            <View
+              accessibilityRole="progressbar"
               style={{
-                color: v.fg as string,
-                fontSize: sz.fontSize,
-                fontWeight: tokens.weight.medium,
-                textDecorationLine: variant === 'link' ? 'underline' : 'none',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: tokens.space[2],
+                padding: tokens.space[3],
               }}
             >
-              {children}
-            </Text>
+              <ActivityIndicator color={t.fgMuted as string} />
+              <Text style={{ color: t.fgMuted as string, fontSize: tokens.text.sm }}>加载历史</Text>
+            </View>
           )}
-          {iconRight && <View>{iconRight}</View>}
-        </>
-      )}
-    </Pressable>
+          {children}
+        </ScrollView>
+
+        <View
+          style={{
+            backgroundColor: t.bg,
+            borderTopWidth: 1,
+            borderTopColor: t.border,
+          }}
+        >
+          {footer}
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   )
 }
 
