@@ -1,43 +1,39 @@
-/* akong-chat-layout · Web 样式 · 用 var(--ak-*) 接 @akong/tokens */
+/* akong-chat-layout · Web 样式 · 用 var(--ak-*) 接 @akong/tokens
+ *
+ * 布局: flex-col · height: 100dvh · header (顶) + main (滚) + footer (底)
+ * 不用 sticky · 用 flex 自然 layout · 避免跟 children sticky (如 ChatInput) 嵌套撞
+ */
 
 .ak-chat-layout {
   display: flex;
   flex-direction: column;
-  /* 严格锁视口高 · 不是 min-height (内容会撑爆 → 整页 + main 双滚动条) */
   height: 100vh;
   height: 100dvh;
   background: var(--ak-bg);
   color: var(--ak-fg);
   font-family: var(--ak-font-sans);
+  overflow: hidden;
 }
 
-/* === Sticky Header (flex 合进同一 rule · 防 minifier 拆共享 selector 时丢 flex) === */
 .ak-chat-layout__header {
   flex: 0 0 auto;
-  position: sticky;
-  top: 0;
   z-index: 10;
   background: var(--ak-bg);
-  /* iOS 刘海 safe-area · 自带 padding */
   padding-top: env(safe-area-inset-top);
   border-bottom: 1px solid var(--ak-border-subtle, var(--ak-border, rgba(0, 0, 0, 0.08)));
 }
 
-/* === 中间 Messages 滚动区 === */
 .ak-chat-layout__main {
   flex: 1 1 auto;
-  /* min-height: 0 让 flex-1 真生效 · 否则默认 min-height: auto → 内容撑高 + overflow 失效 */
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  /* padding 由应用方 / ChatBubble 决定 · 这里只管布局 */
 }
 
 .ak-chat-layout__top-sentinel {
   height: 1px;
   width: 100%;
-  /* 不可见 · 仅给 IntersectionObserver 用 */
 }
 
 .ak-chat-layout__loading-more {
@@ -65,18 +61,10 @@
   }
 }
 
-.ak-chat-layout__loading-text {
-  /* 文字本身 · 放这只是占位 · 让设计后续可换 */
-}
-
-/* === Sticky Footer === */
 .ak-chat-layout__footer {
   flex: 0 0 auto;
-  position: sticky;
-  bottom: 0;
   z-index: 10;
   background: var(--ak-bg);
-  /* iOS Home indicator safe-area · 自带 padding */
   padding-bottom: env(safe-area-inset-bottom);
   border-top: 1px solid var(--ak-border-subtle, var(--ak-border, rgba(0, 0, 0, 0.08)));
 }
