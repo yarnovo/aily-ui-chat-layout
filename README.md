@@ -1,5 +1,7 @@
 # @akong/chat-layout
 
+> ← 回 [akong design system](https://yarnovo.github.io/akong-core/) 总站
+
 akong ChatLayout · 聊天页整体布局容器 · 跨端 (Web + React Native)
 
 解决聊天页通用布局问题：sticky header · scrolling messages · sticky bottom input · 自动滚到底 · 上拉加载历史 · 键盘弹起适配 · iOS safe-area。
