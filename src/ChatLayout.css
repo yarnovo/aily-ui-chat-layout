@@ -3,9 +3,9 @@
 .ak-chat-layout {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  /* iOS Safari 真高度 (避免 100vh 撞地址栏) */
-  min-height: 100dvh;
+  /* 严格锁视口高 · 不是 min-height (内容会撑爆 → 整页 + main 双滚动条) */
+  height: 100vh;
+  height: 100dvh;
   background: var(--ak-bg);
   color: var(--ak-fg);
   font-family: var(--ak-font-sans);
@@ -25,10 +25,18 @@
 /* === 中间 Messages 滚动区 === */
 .ak-chat-layout__main {
   flex: 1 1 auto;
+  /* min-height: 0 让 flex-1 真生效 · 否则默认 min-height: auto → 内容撑高 + overflow 失效 */
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   /* padding 由应用方 / ChatBubble 决定 · 这里只管布局 */
+}
+
+/* Header / Footer 严格不参与 flex 拉伸 · 防压缩 */
+.ak-chat-layout__header,
+.ak-chat-layout__footer {
+  flex: 0 0 auto;
 }
 
 .ak-chat-layout__top-sentinel {
