@@ -11,8 +11,9 @@
   font-family: var(--ak-font-sans);
 }
 
-/* === Sticky Header === */
+/* === Sticky Header (flex 合进同一 rule · 防 minifier 拆共享 selector 时丢 flex) === */
 .ak-chat-layout__header {
+  flex: 0 0 auto;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -31,12 +32,6 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   /* padding 由应用方 / ChatBubble 决定 · 这里只管布局 */
-}
-
-/* Header / Footer 严格不参与 flex 拉伸 · 防压缩 */
-.ak-chat-layout__header,
-.ak-chat-layout__footer {
-  flex: 0 0 auto;
 }
 
 .ak-chat-layout__top-sentinel {
@@ -76,6 +71,7 @@
 
 /* === Sticky Footer === */
 .ak-chat-layout__footer {
+  flex: 0 0 auto;
   position: sticky;
   bottom: 0;
   z-index: 10;
