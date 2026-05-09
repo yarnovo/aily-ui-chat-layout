@@ -19,7 +19,7 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native'
-import { tokens } from '@akong/tokens'
+import { tokens } from '@aily-ui/tokens'
 import type { ChatLayoutProps } from './ChatLayout.types'
 
 const TOP_LOAD_MORE_OFFSET = 40
